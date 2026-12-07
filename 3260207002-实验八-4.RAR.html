@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#315fbd">
+<title>法学自习室</title>
+<style>
+:root{--blue:#315fbd;--blue2:#eaf0ff;--ink:#20283a;--muted:#7c879b;--line:#e8ebf2;--bg:#f5f7fb;--green:#269b72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:24px 18px 42px}
+header{background:linear-gradient(135deg,#315fbd,#6488dc);color:#fff;border-radius:24px;padding:25px 23px 22px;box-shadow:0 12px 30px #315fbd25}
+.eyebrow{font-size:12px;letter-spacing:2px;opacity:.8}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:27px;margin:8px 0 7px}.subtitle{font-size:13px;opacity:.88}.date{font-size:12px;opacity:.9;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:14px 12px}.stat b{display:block;font-size:23px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 4px 16px #26395b08}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.section-title h2{font-size:16px;margin:0}.hint{font-size:12px;color:var(--muted)}
+form{display:grid;grid-template-columns:1fr 125px auto;gap:8px}
+input,select,button{font:inherit}input,select{min-width:0;border:1px solid #dfe4ee;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315fbd16}
+button{border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}button:active{transform:scale(.98)}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 4px}.filter{background:#f1f3f8;color:#68748a;font-size:12px;padding:7px 11px}.filter.active{background:var(--blue2);color:var(--blue)}
+.task{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid #f0f2f6}.task:last-child{border-bottom:0}
+.check{width:20px;height:20px;border:1.7px solid #c6cede;border-radius:7px;flex:none;padding:0;background:white;position:relative}
+.check.done{background:var(--green);border-color:var(--green)}.check.done:after{content:"✓";position:absolute;color:white;left:4px;top:-1px;font-size:14px}
+.task-main{flex:1;min-width:0}.task-name{font-size:14px;overflow-wrap:anywhere}.task.done .task-name{text-decoration:line-through;color:#a1a9b7}
+.tag{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:6px;background:#f1f4fa;color:#71809a;font-size:10px}
+.del{background:transparent;color:#a3abba;padding:5px 7px;font-size:17px}.empty{text-align:center;color:#9aa4b5;font-size:13px;padding:25px 0}
+.timer-wrap{text-align:center;padding:8px 0 3px}.timer{font-size:48px;letter-spacing:2px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}.timer-label{font-size:12px;color:var(--muted);margin:2px 0 13px}.timer-actions{display:flex;justify-content:center;gap:8px}.secondary{background:#eef2fb;color:#536b9e}
+.progress{height:8px;background:#edf0f6;border-radius:10px;overflow:hidden;margin-top:12px}.progress div{height:100%;width:0;background:var(--green);transition:width .25s}
+.footer{text-align:center;color:#a1aaba;font-size:11px;margin:20px 0 0}
+@media(max-width:520px){.app{padding:15px 13px 30px}header{padding:21px 18px}h1{font-size:24px}form{grid-template-columns:1fr 105px}form button{grid-column:1/-1}.stat{padding:12px 9px}.stat b{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="headrow">
+    <div><div class="eyebrow">FOCUS · PLAN · GROW</div><h1>法学自习室</h1><div class="subtitle">把今天学会的，变成明天的底气。</div></div>
+    <div class="date" id="today"></div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="total">0</b><span>今日任务</span></div>
+  <div class="stat"><b id="completed">0</b><span>已经完成</span></div>
+  <div class="stat"><b id="rate">0%</b><span>完成进度</span></div>
+</div>
+
+<section class="card">
+  <div class="section-title"><h2>📚 添加学习任务</h2><span class="hint">计划清晰，复习不慌</span></div>
+  <form id="taskForm">
+    <input id="taskInput" maxlength="70" placeholder="例如：复习民法总则第3章" required>
+    <select id="subject">
+      <option>民法</option><option>刑法</option><option>行政法</option><option>民诉法</option><option>刑诉法</option><option>理论法</option><option>商经法</option><option>其他</option>
+    </select>
+    <button type="submit">＋ 添加任务</button>
+  </form>
+  <div class="filters">
+    <button class="filter active" data-filter="all">全部</button>
+    <button class="filter" data-filter="todo">待完成</button>
+    <button class="filter" data-filter="done">已完成</button>
+  </div>
+  <div id="taskList"></div>
+  <div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<section class="card">
+  <div class="section-title"><h2>⏱ 专注计时</h2><span class="hint">番茄钟 · 25分钟</span></div>
+  <div class="timer-wrap">
+    <div class="timer" id="timer">25:00</div>
+    <div class="timer-label" id="timerLabel">一段专注时间，只做一件事</div>
+    <div class="timer-actions">
+      <button id="startBtn">开始专注</button>
+      <button class="secondary" id="resetBtn">重置</button>
+      <button class="secondary" id="breakBtn">休息 5 分钟</button>
+    </div>
+  </div>
+</section>
+<div class="footer">数据仅保存在当前设备浏览器中 · 法学自习室</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();
+$('today').innerHTML=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日<br>今日也要稳步前进`;
+let tasks=JSON.parse(localStorage.getItem('lawStudyTasks')||'[]');
+let filter='all';
+function save(){localStorage.setItem('lawStudyTasks',JSON.stringify(tasks));render()}
+function render(){
+ const list=$('taskList');list.innerHTML='';
+ const shown=tasks.filter(t=>filter==='all'||(filter==='todo'&&!t.done)||(filter==='done'&&t.done));
+ if(!shown.length){list.innerHTML='<div class="empty">这里还空着。添加一项任务，开启今天的进度吧 ✨</div>'}
+ shown.forEach(t=>{
+  const row=document.createElement('div');row.className='task'+(t.done?' done':'');
+  const check=document.createElement('button');check.className='check'+(t.done?' done':'');check.setAttribute('aria-label','切换完成状态');check.onclick=()=>{t.done=!t.done;save()};
+  const main=document.createElement('div');main.className='task-main';
+  const name=document.createElement('div');name.className='task-name';name.textContent=t.name;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=t.subject;
+  main.append(name,tag);
+  const del=document.createElement('button');del.className='del';del.textContent='×';del.title='删除任务';del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save()};
+  row.append(check,main,del);list.append(row);
+ });
+ const done=tasks.filter(t=>t.done).length,total=tasks.length,rate=total?Math.round(done/total*100):0;
+ $('total').textContent=total;$('completed').textContent=done;$('rate').textContent=rate+'%';$('progressBar').style.width=rate+'%';
+}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const name=$('taskInput').value.trim();if(!name)return;tasks.unshift({id:Date.now(),name,subject:$('subject').value,done:false});$('taskInput').value='';save()});
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+let remaining=1500,interval=null,mode='focus';
+function showTimer(){const m=Math.floor(remaining/60),s=remaining%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function stop(){clearInterval(interval);interval=null;$('startBtn').textContent='继续'}
+$('startBtn').onclick=()=>{
+ if(interval){stop();return}
+ $('startBtn').textContent='暂停';
+ interval=setInterval(()=>{remaining--;showTimer();if(remaining<=0){stop();$('timerLabel').textContent=mode==='focus'?'专注完成！起来活动一下吧 🎉':'休息结束，准备开始下一轮！';if(mode==='focus'){mode='break';remaining=300}else{mode='focus';remaining=1500}showTimer();$('startBtn').textContent='开始下一轮';try{if('vibrate'in navigator)navigator.vibrate([200,100,200])}catch(e){}}},1000);
+};
+$('resetBtn').onclick=()=>{stop();mode='focus';remaining=1500;showTimer();$('timerLabel').textContent='一段专注时间，只做一件事';$('startBtn').textContent='开始专注'};
+$('breakBtn').onclick=()=>{stop();mode='break';remaining=300;showTimer();$('timerLabel').textContent='短暂休息，让大脑透透气';$('startBtn').textContent='开始休息'};
+render();showTimer();
+</script>
+</body>
+</html>
